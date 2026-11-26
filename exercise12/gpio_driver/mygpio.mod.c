@@ -33,17 +33,18 @@ __used __section("__versions") = {
 	{ 0xb2d13c2b, "class_create" },
 	{ 0x0c795224, "device_create" },
 	{ 0x5353a139, "__platform_driver_register" },
-	{ 0x12a4e128, "__arch_copy_from_user" },
-	{ 0x8c8569cb, "kstrtoint" },
-	{ 0xdcb764ad, "memset" },
-	{ 0xf0fdf6cb, "__stack_chk_fail" },
 	{ 0x97f01b96, "gpiod_get_value" },
 	{ 0x656e4a6e, "snprintf" },
 	{ 0x6cbbfc54, "__arch_copy_to_user" },
+	{ 0xf0fdf6cb, "__stack_chk_fail" },
+	{ 0xdcb764ad, "memset" },
+	{ 0x8c8569cb, "kstrtoint" },
+	{ 0x12a4e128, "__arch_copy_from_user" },
+	{ 0x61eb329b, "gpiod_set_value" },
 	{ 0x38022ea8, "module_layout" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "B46A2CE73C7AE9D2CC2D32B");
+MODULE_INFO(srcversion, "0AE6BEDB1DE6C0B2CCC2608");

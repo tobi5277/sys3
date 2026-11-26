@@ -9,6 +9,7 @@
 
 #define DRIVER_NAME "mygpio" // Must start with "my"
 #define DEVICE_NAME "but0"   // Name of specific device
+#define DEVICE_NAME1 "led0"  // Name of specific device
 
 static dev_t dev_num;
 static struct cdev mygpio_cdev;
@@ -16,14 +17,24 @@ static struct class *mygpio_class;
 static struct gpio_desc *gpio_btn;
 static struct gpio_desc *gpio_led;
 
+
 static ssize_t mygpio_read(struct file *file, char __user *buf, size_t len, loff_t *off)
 {
     char kbuf[16]; // Buffer allocated in kernel
     int value;
 
     // Read GPIO value
-    value = gpiod_get_value(gpio_btn);
-    
+    int minor = iminor(file->f_inode);
+    switch (minor) {
+        case 0: // Button
+            value = gpiod_get_value(gpio_btn);
+            break;
+        case 1: // LED
+            value = gpiod_get_value(gpio_led);
+            break;
+        default:
+            return -EINVAL; // Invalid minor number
+    }    
     // Format string
     int n = snprintf(kbuf, sizeof(kbuf), "%d\n", value);
 
@@ -38,7 +49,7 @@ static ssize_t mygpio_write(struct file *file, const char __user *buf, size_t le
 {
     char kbuf[16];
     int value;
-
+    
     // Return error if data written is bigger than kernel buffer
     if (len >= sizeof(kbuf))
         return -EINVAL;
@@ -54,7 +65,20 @@ static ssize_t mygpio_write(struct file *file, const char __user *buf, size_t le
     if (kstrtoint(kbuf, 0, &value))
         return -EINVAL;
 
-    // Use value for something...
+
+    int minor = iminor(file->f_inode);
+    switch (minor) {
+        case 0: // Button
+            // Do nothing, button is input only
+            break;
+        case 1: // LED  
+            // Use value for something...
+            gpiod_set_value(gpio_led, value);
+            break;
+        default:
+            return -EINVAL; // Invalid minor number
+    }
+
     printk(KERN_INFO "Recieved %d from user_space\n", value);
 
     // Return that written length = requested write length => Everything ok
@@ -75,9 +99,10 @@ static int mygpio_probe(struct platform_device *pdev)
 
     // Activity 3.2: Allocate GPIO descriptors from Device tree entry
     gpio_btn = gpiod_get_index(dev, "my", 0, GPIOD_IN);
+    gpio_led = gpiod_get_index(dev, "my", 6, GPIOD_OUT_LOW);
 
     // Activity 3.2: Check that gpio_btn is non-zero
-    if (!gpio_btn) {
+    if (!gpio_btn || !gpio_led) {
         dev_err(dev, "Failed to get GPIO descriptor\n");
         return -ENODEV;
     }
@@ -89,6 +114,7 @@ static void mygpio_remove(struct platform_device *pdev)
 {
     // Activity 3.2: Cleanup what was allocated in Probe
     gpiod_put(gpio_btn);
+    gpiod_put(gpio_led);
 }
 
 static const struct of_device_id of_mygpio_platform_device_match[] = {
@@ -139,7 +165,7 @@ static int mygpio_init(void)
     // Minor = 0
     // Name = <DRIVER_NAME>-<DEVICE_NAME> eg /dev/mygpio-but0
     device_create(mygpio_class, NULL, MKDEV(MAJOR(dev_num), MINOR(0)), NULL, "%s-%s", DRIVER_NAME, DEVICE_NAME);
-
+    device_create(mygpio_class, NULL, MKDEV(MAJOR(dev_num), MINOR(1)), NULL, "%s-%s", DRIVER_NAME, DEVICE_NAME1);
     // Register driver as a Platform driver
     // (Driver for on-board devices described in a device tree)
     ret = platform_driver_register(&mygpio_platform_driver);
