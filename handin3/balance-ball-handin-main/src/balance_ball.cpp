@@ -8,6 +8,7 @@
 #include "led.hpp"
 #include "game_control.hpp"
 #include "logger.hpp"
+#include "led.hpp"
 
 #define myOLEDwidth 128
 #define myOLEDheight 32
@@ -27,10 +28,16 @@ int main(int argc, char *argv[]) {
   auto gameCtrl = std::make_shared<GameControl>(display);
   Broker::getInstance().subscribe("accl", gameCtrl);
   Broker::getInstance().subscribe("btn", gameCtrl);
+  Broker::getInstance().subscribe("boundary", gameCtrl);
 
   auto logger = std::make_shared<Logger>();
   Broker::getInstance().subscribe("btn", logger);
   Broker::getInstance().subscribe("accl", logger);
+  Broker::getInstance().subscribe("boundary", logger);
+
+  auto led = std::make_shared<Led>("/dev/mygpio-led0");
+  Broker::getInstance().subscribe("boundary", led);
+
 
   // Create Publishers
   Accelerometer accl("/dev/spidev0.0");

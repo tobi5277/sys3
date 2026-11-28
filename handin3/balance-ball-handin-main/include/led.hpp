@@ -1,11 +1,12 @@
 #pragma once
 #include "iconsumer.hpp"
 #include "message.hpp"
+#include <string>
 
 class Led : public IConsumer
 {
     int fd;
-//    void handleMessage(const Message &msg);
+    void handleMessage(const Message &msg);
 
 public:
     explicit Led(std::string path_name);

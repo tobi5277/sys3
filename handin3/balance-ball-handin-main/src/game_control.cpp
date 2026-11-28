@@ -64,6 +64,32 @@ void GameControl::handleAccelerometer(const std::string& data) {
     //display new pos
     display->drawDisplay(gameState);
 
+    bool ball_inside = false;
+    static bool last_ball_pos = false;
+
+    //check if the ball is inside or outside of boundary
+    if (gameState.ball_x < 0 || gameState.ball_x > 127 || gameState.ball_y < 0 || gameState.ball_y > 31){
+        ball_inside = false;
+    }
+    else {
+        ball_inside = true;
+    }
+
+    //send boundary message only if status of ball has changed
+    if (last_ball_pos != ball_inside){
+        if (ball_inside) {
+            auto msg = std::make_unique<Message>("boundary", "0");
+            Broker::getInstance().publish(std::move(msg));
+        }
+        else {
+            auto msg = std::make_unique<Message>("boundary", "1");
+            Broker::getInstance().publish(std::move(msg));
+        }
+
+        last_ball_pos = ball_inside;
+    }    
+        
+
 }
 
 void GameControl::handleButton(const std::string& data) {
@@ -90,14 +116,25 @@ void GameControl::handleButton(const std::string& data) {
 * Create handler for 'boundary' messages
 * Subtract score by 1000 if the data value is "1"
 */
+void GameControl::handleBoundary(const std::string& data){
+    if (data == "1"){
+        gameState.score -= 1000;
+    }
+}
+
 
 
 void GameControl::onMessage(const Message& msg){
 
     if (msg.topic.compare("btn") == 0){
-        handleButton(msg.data);}
+        handleButton(msg.data);
+    }
 
     else if (msg.topic == "accl") {
-    handleAccelerometer(msg.data);
+        handleAccelerometer(msg.data);
+    }
+
+    else if (msg.topic == "boundary") {
+        handleBoundary(msg.data);
     }
 }
