@@ -51,9 +51,10 @@ void Button::ButtonThread()
             perror("read() failed");
         };
 
-        //checks if read() got a valid value of 0 or 1
+        //checks if read() got a valid value of 0 or 1 and then create and publish message
         if (bytesRead >= 1 && (buf[0] == '0' || buf[0] == '1')){
-        //cenverts char to int
+
+        //converts char from buffer to int by substracting the byte value of '0'. fancy c++ tricks I guess
         int value = buf[0] - '0';
 
         //create new message
