@@ -30,6 +30,39 @@ void GameControl::handleAccelerometer(const std::string& data) {
      * Draw display
      * Activity 5: publish 'boundary' messsage if ball out of screen
      */
+    //decode the message
+    Message::decodeAccelerometerData(data, &x, &y, &z);
+
+    //variable used for calibrating the accel.
+    static bool calibrated = false;
+    static double xOffset = 0.0;
+    static double yOffset = 0.0;
+
+    //make sure to keep the sensor level!
+    if (!calibrated) {
+        xOffset = x;
+        yOffset = y;
+        calibrated = true;
+        return;
+    }
+
+    x -= xOffset;
+    y -= yOffset;
+
+    //set hysteresis
+    const double hys = 0.1;
+
+    //update ball pos
+    if (y > hys)  gameState.ball_x -= speed; // tilt left
+    if (y < -hys) gameState.ball_x += speed; // tilt right
+    if (x > hys)  gameState.ball_y -= speed; // tilt forward
+    if (x < -hys) gameState.ball_y += speed; // tilt backward
+
+    //update score
+    gameState.score += (std::abs(x) + std::abs(y))*100;
+
+    //display new pos
+    display->drawDisplay(gameState);
 
 }
 
@@ -45,6 +78,10 @@ void GameControl::handleButton(const std::string& data) {
          * Center ball
          * Reset score
          */
+        gameState.ball_x = ballCenterPosX;
+        gameState.ball_y = ballCenterPosY;
+        gameState.score = 0;
+        display->drawDisplay(gameState);
     }
 }
 
@@ -57,6 +94,10 @@ void GameControl::handleButton(const std::string& data) {
 
 void GameControl::onMessage(const Message& msg){
 
-    if (msg.topic.compare("btn") == 0)
-        handleButton(msg.data);
+    if (msg.topic.compare("btn") == 0){
+        handleButton(msg.data);}
+
+    else if (msg.topic == "accl") {
+    handleAccelerometer(msg.data);
+    }
 }
