@@ -106,8 +106,8 @@ static int mygpio_probe(struct platform_device *pdev)
     struct device *dev = &pdev->dev;
 
     // Activity 3.2: Allocate GPIO descriptors from Device tree entry
-    gpio_btn = gpiod_get_index(dev, "my", 0, GPIOD_IN);
-    gpio_led = gpiod_get_index(dev, "my", 6, GPIOD_OUT_LOW);
+    gpio_btn = gpiod_get_index(dev, "my", 1, GPIOD_IN);
+    gpio_led = gpiod_get_index(dev, "my", 0, GPIOD_OUT_LOW);
 
     // Activity 3.2: Check that gpio_btn is non-zero
     if (!gpio_btn || !gpio_led) {

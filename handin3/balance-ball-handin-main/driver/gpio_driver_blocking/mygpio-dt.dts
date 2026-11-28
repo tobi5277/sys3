@@ -12,15 +12,9 @@
             my-gpio-device {
                 compatible = "au-ece, my-gpio";
 
-                my-gpios = <&gpio 27 0>,
-                           <&gpio 22 0>,
-                           <&gpio 5 0>,
-                           <&gpio 6 0>,
-                           <&gpio 16 0>,
-                           <&gpio 12 0>,
-                           <&gpio 20 0>,
-                           <&gpio 21 0>,
+                my-gpios = <&gpio 26 0>,
                            <&gpio 27 0>;
+                           
             };
         };
     };

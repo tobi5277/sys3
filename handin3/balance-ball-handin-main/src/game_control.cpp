@@ -50,7 +50,7 @@ void GameControl::handleAccelerometer(const std::string& data) {
     y -= yOffset;
 
     //set hysteresis
-    const double hys = 0.1;
+    const double hys = 0.15;
 
     //update ball pos
     if (y > hys)  gameState.ball_x -= speed; // tilt left

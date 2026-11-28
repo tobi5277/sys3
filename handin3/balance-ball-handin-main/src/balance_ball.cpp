@@ -35,6 +35,7 @@ int main(int argc, char *argv[]) {
   Broker::getInstance().subscribe("accl", logger);
   Broker::getInstance().subscribe("boundary", logger);
 
+  //creates and led consumer to Broker
   auto led = std::make_shared<Led>("/dev/mygpio-led0");
   Broker::getInstance().subscribe("boundary", led);
 
