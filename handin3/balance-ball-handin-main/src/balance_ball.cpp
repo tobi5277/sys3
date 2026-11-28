@@ -12,6 +12,7 @@
 #define myOLEDwidth 128
 #define myOLEDheight 32
 #define FULLSCREEN (myOLEDwidth * (myOLEDheight / 8))
+
 int main(int argc, char *argv[]) {
   I2CDriver i2cDriver;
   SSD1306 oled(myOLEDwidth, myOLEDheight, i2cDriver);
@@ -32,7 +33,7 @@ int main(int argc, char *argv[]) {
 
   // Create Publishers
   Accelerometer accl("/dev/spidev0.0");
-  Button but27("/dev/my_gpio-btn", 27);
+  Button but27("/dev/mygpio-but0", 27);
 
   // Start Publisher threads
   std::thread t1([&accl]() { accl.accelerometerThread(); });
